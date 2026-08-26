@@ -1,0 +1,62 @@
+name: Build and Deploy Loan Amortization API
+
+# Runs automatically on every push to main. You can also trigger it
+# manually from the GitHub Actions tab (workflow_dispatch).
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      # Runs the test suite only if test.js exists in the repo, so this
+      # workflow doesn't fail on a project with no tests yet. Remove the
+      # 'if' condition once you have a permanent test.js committed.
+      - name: Run tests
+        run: |
+          if [ -f test.js ]; then
+            node --test
+          else
+            echo "No test.js found — skipping tests. Consider adding automated tests."
+          fi
+
+      - name: Set up Python (required for AWS SAM CLI)
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install AWS SAM CLI
+        run: pip install aws-sam-cli
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ secrets.AWS_REGION }}
+
+      - name: SAM build
+        run: sam build
+
+      # --no-confirm-changeset: don't prompt (there's no human to answer in CI)
+      # --no-fail-on-empty-changeset: don't error if nothing actually changed
+      - name: SAM deploy
+        run: |
+          sam deploy \
+            --stack-name loan-amortization-api \
+            --capabilities CAPABILITY_IAM \
+            --resolve-s3 \
+            --region ${{ secrets.AWS_REGION }} \
+            --no-confirm-changeset \
+            --no-fail-on-empty-changeset
