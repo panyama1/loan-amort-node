@@ -1,0 +1,8 @@
+{
+  "name": "loan-amortization-api",
+  "version": "1.0.0",
+  "description": "Loan amortization API (Node.js Lambda + API Gateway HTTP API)",
+  "main": "handler.js",
+  "type": "module",
+  "license": "UNLICENSED"
+}
