@@ -1,0 +1,27 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Loan Amortization API (Node.js, API Gateway HTTP API)
+
+Globals:
+  Function:
+    Runtime: nodejs20.x
+    Timeout: 10
+    MemorySize: 128
+
+Resources:
+  AmortizationFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: handler.handler
+      CodeUri: ./
+      Events:
+        Amortization:
+          Type: HttpApi
+          Properties:
+            Path: /amortization
+            Method: post
+
+Outputs:
+  ApiUrl:
+    Description: Invoke URL for the amortization endpoint
+    Value: !Sub "https://${ServerlessHttpApi}.execute-api.${AWS::Region}.amazonaws.com/amortization"
